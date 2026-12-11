@@ -11,7 +11,7 @@ export async function getStaticPaths() {
 const { note } = Astro.props;
 const { Content } = await render(note);
 ---
-<ArticleLayout title={note.data.title} summary={note.data.summary} backHref="/#notes" backLabel="Back to notes">
+<ArticleLayout title={note.data.title} summary={note.data.summary} section="Notes" sectionHref="/notes/">
   <time slot="meta" datetime={isoDate(note.data.date)}>{formatDate(note.data.date)}</time>
   <Content />
 </ArticleLayout>

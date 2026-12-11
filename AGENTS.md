@@ -1,8 +1,9 @@
 Use the technical-design skill (https://github.com/erg0nix/skills/blob/main/skills/technical-design/SKILL.md) for design and review.
 
-Homepage (`src/pages/index.astro`) uses the skill's contained page sections pattern:
+The homepage (`src/pages/index.astro`), the list pages (`src/pages/projects/index.astro`, `src/pages/notes/index.astro`), and the note and project pages use the skill's contained page sections pattern. Shared layout CSS is in `src/styles/columns.css`; the list sections are `src/components/ProjectsSection.astro` and `src/components/NotesSection.astro`.
 
-- Columns, left to right: introduction, projects, notes.
+- Homepage columns, left to right: introduction, projects, notes. List pages: a title section, then the one list.
+- Note and project pages (`src/layouts/ArticleLayout.astro`): breadcrumb (Home / section / title, `src/components/Breadcrumb.astro`, also on the list pages), title, details, summary, and an optional Source button on the left; the Markdown on the right.
 - The introduction ends with the dark GitHub button (`src/components/GitHubButton.astro`).
 - The projects column uses the pixel background section pattern: a seasonal scene (`src/components/PixelField.astro`, scenes in `src/components/pixel-seasons.ts`). Preview a season with `?season=spring`.
 

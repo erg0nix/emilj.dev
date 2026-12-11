@@ -11,8 +11,8 @@ export async function getStaticPaths() {
 const { project } = Astro.props;
 const { Content } = await render(project);
 ---
-<ArticleLayout title={project.id} summary={project.data.description} backHref="/#projects" backLabel="Back to projects">
+<ArticleLayout title={project.id} summary={project.data.description} section="Projects" sectionHref="/projects/">
   <span slot="meta">{project.data.detail}</span>
+  {project.data.github && <GitHubButton slot="actions" href={project.data.github} label="Source" />}
   <Content />
-  {project.data.github && <GitHubButton href={project.data.github} />}
 </ArticleLayout>

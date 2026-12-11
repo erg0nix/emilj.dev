@@ -1,31 +1,82 @@
 ---
 import SiteLayout from './SiteLayout.astro';
-interface Props {title:string;summary:string;backHref:string;backLabel:string;}
-const {title,summary,backHref,backLabel}=Astro.props;
+import Breadcrumb from '../components/Breadcrumb.astro';
+import '../styles/columns.css';
+interface Props { title: string; summary: string; section: string; sectionHref: string; }
+const { title, summary, section, sectionHref } = Astro.props;
 ---
-<SiteLayout title={title+' · emilj.dev'} description={summary}>
-  <article class="wrap article" aria-labelledby="article-title">
-    <a class="back-link" href={backHref}>{backLabel}</a>
-    <header><h1 id="article-title">{title}</h1><p class="supporting"><slot name="meta" /></p><p class="article-summary">{summary}</p></header>
-    <div class="article-body"><slot /></div>
-  </article>
+<SiteLayout title={`${title} · emilj.dev`} description={summary}>
+  <div class="columns">
+    <section>
+      <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: section, href: sectionHref }, { label: title }]} />
+      <h1 id="article-title">{title}</h1>
+      <p class="meta"><slot name="meta" /></p>
+      <p class="summary">{summary}</p>
+      <slot name="actions" />
+    </section>
+    <article class="body" aria-labelledby="article-title" tabindex="0">
+      <slot />
+    </article>
+  </div>
 </SiteLayout>
+
 <style>
-  .article { max-width:640px;padding-block:32px; }
-  .back-link { display:inline-block;margin-bottom:24px; }
-  header .supporting { margin-top:8px; }
-  .article-summary { margin-block:24px 32px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--muted); }
-  /* Markdown content */
-  .article-body :global(h2) { margin-block:32px 16px; }
-  .article-body > :global(h2:first-child) { margin-top:0; }
-  .article-body :global(:is(p, ul, ol, blockquote, table, pre)) { margin-block:0 16px; }
-  .article-body :global(:is(ul, ol)) { padding-left:20px; }
-  .article-body :global(li + li) { margin-top:4px; }
-  .article-body :global(blockquote) { padding-left:16px;border-left:2px solid var(--border);color:var(--muted); }
-  .article-body :global(table) { width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums; }
-  .article-body :global(:is(th, td)) { padding:8px 12px 8px 0;border-bottom:1px solid var(--border);text-align:left;vertical-align:top; }
-  .article-body :global(th) { font-weight:700; }
-  .article-body :global(:is(code, pre)) { font-family:var(--font-mono); }
-  .article-body :global(pre) { padding:16px;border-radius:8px;background:var(--surface);overflow-x:auto; }
-  .article-body :global(img) { max-width:100%;height:auto;border-radius:8px; }
+  .meta {
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: var(--type-small);
+    line-height: var(--line-small);
+  }
+  .summary {
+    margin-top: 16px;
+    color: var(--muted);
+  }
+
+  .body > :global(:first-child) {
+    margin-top: 0;
+  }
+  .body :global(h2) {
+    margin-block: 32px 16px;
+  }
+  .body :global(:is(p, ul, ol, blockquote, table, pre)) {
+    margin-block: 0 16px;
+  }
+  .body :global(:is(p, ul, ol, blockquote)) {
+    max-width: 60ch;
+  }
+  .body :global(:is(ul, ol)) {
+    padding-left: 20px;
+  }
+  .body :global(li + li) {
+    margin-top: 4px;
+  }
+  .body :global(blockquote) {
+    padding-left: 16px;
+    border-left: 2px solid var(--border);
+    color: var(--muted);
+  }
+  .body :global(table) {
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .body :global(:is(th, td)) {
+    padding: 8px 24px 8px 0;
+    border-bottom: 1px solid var(--border);
+    text-align: left;
+    vertical-align: top;
+  }
+  .body :global(:is(code, pre)) {
+    font-family: var(--font-mono);
+  }
+  .body :global(pre) {
+    padding: 16px;
+    border-radius: 8px;
+    background: var(--sunken);
+    white-space: pre-wrap;
+  }
+  .body :global(img) {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+  }
 </style>

@@ -1,14 +1,12 @@
 ---
-description: Instructions and workflows for my coding agents.
+description: The skills I use with coding agents right now.
 detail: Agent skills
 icon: skills
 order: 2
 ---
 
-## Skills for coding agents
+These are the skills I use every day, no matter which agent I’m in. Each one covers one kind of task, like interface design or Go.
 
-A collection of skills I use with coding agents. Each skill covers one kind of task, like interface design or Go development, and the agent loads it when that task comes up.
+I prune them a lot. Models and harnesses change almost every week, and skills I had half a year ago mostly make things more complicated now. The technical-design skill is the one behind how this site looks.
 
-They keep results consistent across projects. The technical-design skill, for example, defines how this site looks.
-
-The repository is private for now.
+Private for now.

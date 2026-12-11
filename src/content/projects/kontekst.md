@@ -1,16 +1,14 @@
 ---
-description: Terminal agent with sessions you can pick back up.
+description: The agent harness I use every day.
 detail: Go · Agent
 icon: terminal
 order: 1
 ---
 
-## Pick up where you left off
+Kontekst is my own agent harness. I use it every day, with my Codex subscription or local models.
 
-Kontekst is a personal agent you can talk to from your terminal. It can read files, edit code, and run commands in a project. Conversations are saved, so you can leave a task and return to it later.
+I built it because the other harnesses never felt right to me. They put files all over the place, have a lot of stuff I don’t need, and the prompts, compaction and skills are spread out so much that changing anything is a pain. I wanted something smaller. Config goes in `~/.config` like a normal program, agents are defined in `agent.yaml`, and I can just hand it work and let it run in the background.
 
-Reusable agent profiles give each agent its own instructions, model, and tools. A single runtime looks after the sessions, whether you are working in the terminal, connecting an editor, or talking to another agent.
+It’s built as a library, so the daemon, the TUI and the GUI all use the same base.
 
-It supports MCP for tools, ACP for editor connections, and A2A for communicating with other agents. These are different ways to connect the same underlying work.
-
-The repository is private for now.
+It’s private for now, but I might open it up when it’s where I want it.

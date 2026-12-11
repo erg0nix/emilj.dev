@@ -1,0 +1,70 @@
+---
+import { getCollection } from 'astro:content';
+import PixelField from './PixelField.astro';
+import PixelIcon from './PixelIcon.astro';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+---
+<section id="projects" aria-label="Projects">
+  <PixelField />
+  <div class="list" tabindex="0">
+    {projects.map(project => (
+      <a class="project" href={`/projects/${project.id}/`}>
+        <PixelIcon name={project.data.icon} />
+        <h2>{project.id}</h2>
+        <p>{project.data.description}</p>
+      </a>
+    ))}
+  </div>
+</section>
+<script is:inline>
+  document.getElementById('projects').dataset.season =
+    new URLSearchParams(location.search).get('season') ??
+    ['winter', 'spring', 'summer', 'autumn'][Math.floor(((new Date().getMonth() + 1) % 12) / 3)];
+</script>
+
+<style>
+  #projects {
+    position: relative;
+    padding: 0;
+    overflow: hidden;
+  }
+  .list {
+    position: relative;
+    height: 100%;
+    overflow: hidden auto;
+  }
+  .project {
+    display: grid;
+    grid-template-columns: 44px 1fr;
+    column-gap: 16px;
+    color: var(--muted);
+    backdrop-filter: blur(6px) saturate(1.3);
+    box-shadow:
+      inset 0 0 0 1px light-dark(rgb(255 255 255 / 0.7), rgb(255 255 255 / 0.08)),
+      inset 0 1px 0 light-dark(rgb(255 255 255 / 0.9), rgb(255 255 255 / 0.12));
+  }
+  .project:not(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--hover) 45%, transparent);
+  }
+  .project:hover {
+    color: var(--accent);
+  }
+  .project + .project {
+    margin-top: 6px;
+  }
+  h2 {
+    color: var(--text);
+  }
+  .project :global(.pixel-icon) {
+    grid-row: span 2;
+  }
+  p {
+    grid-column: 2;
+  }
+
+  #projects[data-season='winter'] { --surface: light-dark(#e4ebf5, #1d2738); }
+  #projects[data-season='spring'] { --surface: light-dark(#dcecd8, #1c2a22); }
+  #projects[data-season='summer'] { --surface: light-dark(#f8f0d4, #172a30); }
+  #projects[data-season='autumn'] { --surface: light-dark(#f2dfcc, #24180f); }
+</style>

@@ -1,10 +1,3 @@
----
-// Animated pixel background for a section, drawn from a seasonal scene in
-// pixel-seasons.ts (picked by the section's data-season). Dithered blob regions
-// drift slowly, the first region gathers around the cursor, and hovering a
-// link sends a ripple out from it. Place inside a `position: relative`
-// section that does not scroll itself; put scrolling content in a child.
----
 <canvas class="pixel-field" aria-hidden="true"></canvas>
 
 <style>
@@ -18,10 +11,10 @@
 </style>
 
 <script>
-  import { SCENES } from './pixel-seasons';
+  import { SCENES, type Blob } from './pixel-seasons';
 
-  const CELL = 8; // pixel size in CSS px
-  const FPS = 12; // a low frame rate suits the pixel look and saves battery
+  const CELL = 8;
+  const FPS = 12;
   const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16);
 
   const canvas = document.querySelector<HTMLCanvasElement>('.pixel-field')!;
@@ -64,18 +57,21 @@
     const t = reduced ? 0 : (now - start) / 1000;
     const w = section.clientWidth;
     const h = section.clientHeight;
-    // Blobs drift slowly around their anchors. Sizes are fixed pixels, so the scene
-    // keeps its proportions to the fixed padding at any column size.
+    const spread = (b: Blob) => {
+      if (!('every' in b)) return [{ ...b, left: b.x * w }];
+      const n = Math.max(1, Math.round(w / b.every));
+      return Array.from({ length: n + 1 }, (_, k) => ({ ...b, left: (k * w) / n }));
+    };
     const regions = scene.regions.map(region => ({
       ...region,
-      blobs: region.blobs.map((b, i) => ({
-        x: b.x * w + 24 * Math.sin(t * 0.3 + i * 2),
+      blobs: region.blobs.flatMap(spread).map((b, i) => ({
+        x: b.left + 24 * Math.sin(t * 0.3 + i * 2),
         y: ('top' in b ? b.top : h - b.bottom) + 16 * Math.cos(t * 0.25 + i * 2),
         r: b.r,
       })),
     }));
     const rippleAge = (now - ripple.start) / 1000;
-    const shadeReach = 5 + 2 * Math.sin(t * 0.2); // cells; darkness breathes in and out
+    const shadeReach = 5 + 2 * Math.sin(t * 0.2);
 
     ctx.clearRect(0, 0, cols * CELL, rows * CELL);
     for (let y = 0; y < rows; y++) {
@@ -110,10 +106,8 @@
         });
 
         if (scene.water) {
-          // Dithered like the blobs: the water fades in below a slow, irregular surface,
-          // with scattered foam near the top.
           const surface = rows - 16 + 2 * Math.sin(x * 0.21 + t * 1.2) + 1.2 * Math.sin(x * 0.07 - t * 0.7);
-          const depth = Math.min((y - surface) / 12, 1.1); // capped, so deep water never turns solid
+          const depth = Math.min((y - surface) / 12, 1.1);
           const swell = 0.35 * Math.sin(x * 0.17 + y * 0.4 + t * 0.8);
           const level = Math.min(3, Math.floor((depth + 0.15 + swell) * 2.2 + threshold));
           if (level > 0) {
@@ -123,7 +117,6 @@
         }
 
         if (scene.shade) {
-          // Creeps in from the bottom and up the sides, thinning out toward the top.
           const side = (Math.min(x, cols - 1 - x) + 1) / (shadeReach * (y / rows) ** 2 + 0.01);
           const bottom = (rows - 1 - y) / shadeReach;
           if (1 - Math.min(side, bottom) + (hash(x, y) - 0.5) * 0.4 > threshold) key = scene.shade;
@@ -135,7 +128,6 @@
       }
     }
 
-    // Particles: each position is a pure function of time, so there is no state to update.
     scene.particles.forEach((group, g) => {
       for (let i = 0; i < group.count; i++) {
         const id = g * 100 + i;
@@ -191,7 +183,6 @@
     });
     section.addEventListener('focusin', startRipple);
 
-    // Only animate while the section is on screen.
     new IntersectionObserver(([entry]) => {
       cancelAnimationFrame(frame);
       if (entry.isIntersecting) frame = requestAnimationFrame(loop);

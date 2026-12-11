@@ -2,7 +2,6 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-// One Markdown file per note in src/content/notes. The file name is the URL slug.
 const notes = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/notes' }),
   schema: z.object({
@@ -12,15 +11,13 @@ const notes = defineCollection({
   }),
 });
 
-// One Markdown file per project in src/content/projects. The file name is the
-// project name and URL slug. Add `github` to show a GitHub link on its page.
 const projects = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/projects' }),
   schema: z.object({
     description: z.string(),
-    detail: z.string(), // e.g. "Go · CLI"
-    icon: z.enum(['terminal', 'skills', 'note']), // glyphs in PixelIcon.astro
-    order: z.number(), // position in the projects list
+    detail: z.string(),
+    icon: z.enum(['terminal', 'skills', 'note']),
+    order: z.number(),
     github: z.string().url().optional(),
   }),
 });
