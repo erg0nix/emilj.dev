@@ -1,7 +1,7 @@
 ---
 import Icon from '../components/Icon.astro';
 interface Props { title?: string; description?: string; showGithub?:boolean; wide?:boolean; }
-const {title='Emil Jensen',description='Software developer in Oslo. Projects and notes by Emil Jensen.',showGithub=false,wide=false}=Astro.props;
+const {title='Emil Jensen',description='Emil Jensen, software engineer in Oslo. Projects and notes.',showGithub=false,wide=false}=Astro.props;
 ---
 <!doctype html>
 <html lang="en">
@@ -26,7 +26,7 @@ const {title='Emil Jensen',description='Software developer in Oslo. Projects and
     </div>
   </header>
   <main id="main" tabindex="-1"><slot /></main>
-  <footer class:list={["site-footer", wide ? "site-footer-wide" : "wrap"]}><span>© {new Date().getFullYear()} Emil Jensen</span><a href="https://github.com/erg0nix/emilj.dev">Site source</a></footer>
+  <footer class:list={["site-footer", wide ? "site-footer-wide" : "wrap"]}><span>© {new Date().getFullYear()} Emil Jensen</span></footer>
   <script>
     const toggle=document.querySelector<HTMLButtonElement>('#theme')!;
     const update=()=>toggle.setAttribute('aria-checked',String(document.documentElement.dataset.theme==='dark'));
@@ -43,7 +43,7 @@ const {title='Emil Jensen',description='Software developer in Oslo. Projects and
     --font-body:Helvetica,Arial,sans-serif;--font-mono:'JetBrains Mono',monospace;
     --type-body:14px;--line-body:20px;--type-small:12px;--line-small:16px;--type-title:24px;--line-title:32px;
   }
-  :root[data-theme='dark'] { color-scheme:dark;--page:#141821;--surface:#202630;--hover:#293342;--border:#343d49;--text:#e0e6ef;--muted:#a0adc0;--accent:#6d94cf; }
+  :root[data-theme='dark'] { color-scheme:dark;--page:#141821;--surface:#202630;--hover:#141821;--border:#343d49;--text:#e0e6ef;--muted:#a0adc0;--accent:#6d94cf; }
   @font-face { font-family:'JetBrains Mono';src:url('/fonts/JetBrainsMono-Regular.woff2') format('woff2');font-weight:400;font-style:normal;font-display:swap; }
   * { box-sizing:border-box; }
   html { scroll-behavior:smooth;scroll-padding-top:32px; }

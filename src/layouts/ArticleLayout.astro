@@ -15,6 +15,17 @@ const {title,summary,backHref,backLabel}=Astro.props;
   .back-link { display:inline-block;margin-bottom:24px; }
   header .supporting { margin-top:8px; }
   .article-summary { margin-block:24px 32px;padding:16px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--muted); }
-  .article-body :global(h2) { margin-bottom:16px; }
-  .article-body :global(p) { margin-bottom:16px; }
+  /* Markdown content */
+  .article-body :global(h2) { margin-block:32px 16px; }
+  .article-body > :global(h2:first-child) { margin-top:0; }
+  .article-body :global(:is(p, ul, ol, blockquote, table, pre)) { margin-block:0 16px; }
+  .article-body :global(:is(ul, ol)) { padding-left:20px; }
+  .article-body :global(li + li) { margin-top:4px; }
+  .article-body :global(blockquote) { padding-left:16px;border-left:2px solid var(--border);color:var(--muted); }
+  .article-body :global(table) { width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums; }
+  .article-body :global(:is(th, td)) { padding:8px 12px 8px 0;border-bottom:1px solid var(--border);text-align:left;vertical-align:top; }
+  .article-body :global(th) { font-weight:700; }
+  .article-body :global(:is(code, pre)) { font-family:var(--font-mono); }
+  .article-body :global(pre) { padding:16px;border-radius:8px;background:var(--surface);overflow-x:auto; }
+  .article-body :global(img) { max-width:100%;height:auto;border-radius:8px; }
 </style>

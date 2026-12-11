@@ -1,27 +1,17 @@
 ---
+import { getCollection, render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
-import { notes } from '../../data/notes';
+import { formatDate, isoDate } from '../../utils/date';
 
-export function getStaticPaths() {
-  return notes.map((note) => ({
-    params: { slug: note.slug },
-    props: { note },
-  }));
+export async function getStaticPaths() {
+  const notes = await getCollection('notes');
+  return notes.map(note => ({ params: { slug: note.id }, props: { note } }));
 }
 
-interface Props {
-  note: (typeof notes)[number];
-}
 const { note } = Astro.props;
+const { Content } = await render(note);
 ---
-
-<ArticleLayout
-  title={note.title}
-  summary={note.summary}
-  backHref="/#notes"
-  backLabel="Back to notes"
->
-  <time slot="meta" datetime={note.date}>{note.label}</time>
-  <h2>{note.heading}</h2>
-  {note.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+<ArticleLayout title={note.data.title} summary={note.data.summary} backHref="/#notes" backLabel="Back to notes">
+  <time slot="meta" datetime={isoDate(note.data.date)}>{formatDate(note.data.date)}</time>
+  <Content />
 </ArticleLayout>
