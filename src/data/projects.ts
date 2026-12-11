@@ -1,7 +1,13 @@
 export const projects = [
   {
+    name: 'skills',
+    description: 'My skills for coding agents.',
+    detail: 'Agent skills',
+    href: 'https://github.com/erg0nix/skills',
+  },
+  {
     name: 'kontekst',
-    description: 'A personal agent for the terminal, with saved conversations, reusable profiles, and tools.',
+    description: 'A terminal agent that remembers your conversations.',
     detail: 'Go · Agent',
     href: '/projects/kontekst/',
     article: {
@@ -16,7 +22,7 @@ export const projects = [
   },
   {
     name: 'display-mcp',
-    description: 'Gives agents desktop windows for interactive charts, images, and little experiments.',
+    description: 'Desktop windows for agents to show charts, images, and interactive tools.',
     detail: 'TypeScript · MCP',
     href: '/projects/display-mcp/',
     article: {
@@ -31,19 +37,19 @@ export const projects = [
   },
   {
     name: 'pumpkin-pi',
-    description: 'My setup for Pi, bringing together search, language servers, memory, and personal defaults.',
+    description: 'My Pi extensions for search, language servers, and memory.',
     detail: 'Pi extensions',
     href: 'https://github.com/erg0nix/pumpkin-pi',
   },
   {
     name: 'aselekt',
-    description: 'Pick the files you need and copy their contents to the clipboard, ready to paste.',
+    description: 'Select files and copy their contents to the clipboard.',
     detail: 'Go · CLI',
     href: 'https://github.com/erg0nix/aselekt',
   },
   {
     name: 'emilj.dev',
-    description: 'This little corner of the web. Built with Astro, with seasonal details and a light and dark theme.',
+    description: 'The source for this site, built with Astro.',
     detail: 'Astro · Website',
     href: 'https://github.com/erg0nix/emilj.dev',
   },
