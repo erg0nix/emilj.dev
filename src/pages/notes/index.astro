@@ -1,0 +1,15 @@
+---
+import SiteLayout from '../../layouts/SiteLayout.astro';
+import Breadcrumb from '../../components/Breadcrumb.astro';
+import NotesSection from '../../components/NotesSection.astro';
+import '../../styles/columns.css';
+---
+<SiteLayout title="Notes · emilj.dev">
+  <div class="columns">
+    <section>
+      <Breadcrumb items={[{ label: 'Home', href: '/' }, { label: 'Notes' }]} />
+      <h1>Notes</h1>
+    </section>
+    <NotesSection />
+  </div>
+</SiteLayout>

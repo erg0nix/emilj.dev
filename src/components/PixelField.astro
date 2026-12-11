@@ -1,0 +1,191 @@
+<canvas class="pixel-field" aria-hidden="true"></canvas>
+
+<style>
+  .pixel-field {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+</style>
+
+<script>
+  import { SCENES, type Blob } from './pixel-seasons';
+
+  const CELL = 8;
+  const FPS = 12;
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + 0.5) / 16);
+
+  const canvas = document.querySelector<HTMLCanvasElement>('.pixel-field')!;
+  const section = canvas.parentElement!;
+  const ctx = canvas.getContext('2d')!;
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const scene = SCENES[section.dataset.season ?? ''] ?? SCENES.winter;
+
+  const hash = (x: number, y: number) => {
+    const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
+    return n - Math.floor(n);
+  };
+  const falloff = (dx: number, dy: number, radius: number) => Math.max(0, 1 - Math.hypot(dx, dy) / radius);
+
+  let palette: Record<string, string> = {};
+  let cols = 0;
+  let rows = 0;
+  let pointer = { x: -1e3, y: -1e3 };
+  let ripple = { x: 0, y: 0, start: -1e3 };
+  let last = 0;
+  let frame = 0;
+  const start = performance.now();
+
+  function readColors() {
+    const dark = document.documentElement.dataset.theme === 'dark';
+    palette = Object.fromEntries(Object.entries(scene.colors).map(([key, [light, night]]) => [key, dark ? night : light]));
+  }
+
+  function resize() {
+    const dpr = window.devicePixelRatio || 1;
+    const { clientWidth: w, clientHeight: h } = section;
+    cols = Math.ceil(w / CELL);
+    rows = Math.ceil(h / CELL);
+    canvas.width = cols * CELL * dpr;
+    canvas.height = rows * CELL * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function draw(now: number) {
+    const t = reduced ? 0 : (now - start) / 1000;
+    const w = section.clientWidth;
+    const h = section.clientHeight;
+    const spread = (b: Blob) => {
+      if (!('every' in b)) return [{ ...b, left: b.x * w }];
+      const n = Math.max(1, Math.round(w / b.every));
+      return Array.from({ length: n + 1 }, (_, k) => ({ ...b, left: (k * w) / n }));
+    };
+    const regions = scene.regions.map(region => ({
+      ...region,
+      blobs: region.blobs.flatMap(spread).map((b, i) => ({
+        x: b.left + 24 * Math.sin(t * 0.3 + i * 2),
+        y: ('top' in b ? b.top : h - b.bottom) + 16 * Math.cos(t * 0.25 + i * 2),
+        r: b.r,
+      })),
+    }));
+    const rippleAge = (now - ripple.start) / 1000;
+    const shadeReach = 5 + 2 * Math.sin(t * 0.2);
+
+    ctx.clearRect(0, 0, cols * CELL, rows * CELL);
+    for (let y = 0; y < rows; y++) {
+      for (let x = 0; x < cols; x++) {
+        const px = x * CELL + CELL / 2;
+        const py = y * CELL + CELL / 2;
+        const threshold = BAYER[(y % 4) * 4 + (x % 4)];
+        let key: string | undefined;
+
+        if (scene.rays) {
+          const angle = Math.atan2(py, w - px);
+          const band = 0.5 + 0.5 * Math.sin(angle * 18 + t * 0.4);
+          if (band * (1 - Math.hypot(w - px, py) / (h * 0.5)) > threshold + 0.3) key = scene.rays;
+        }
+
+        regions.forEach((region, i) => {
+          let value = 0;
+          for (const b of region.blobs) value += falloff(px - b.x, py - b.y, b.r);
+          if (i === 0) {
+            value += 0.9 * falloff(px - pointer.x, py - pointer.y, 110);
+            if (rippleAge < 1) {
+              const ring = Math.abs(Math.hypot(px - ripple.x, py - ripple.y) - rippleAge * 320);
+              value += (1 - rippleAge) * Math.max(0, 1 - ring / 24);
+            }
+          }
+          const level = Math.min(3, Math.floor(value * 2.4 + threshold));
+          if (level <= 0) return;
+          key = region.keys[level - 1];
+          if (level === 3 && region.accents && hash(x, y) < (region.accentRate ?? 0)) {
+            key = region.accents[Math.floor(hash(y, x) * region.accents.length)];
+          }
+        });
+
+        if (scene.water) {
+          const surface = rows - 16 + 2 * Math.sin(x * 0.21 + t * 1.2) + 1.2 * Math.sin(x * 0.07 - t * 0.7);
+          const depth = Math.min((y - surface) / 12, 1.1);
+          const swell = 0.35 * Math.sin(x * 0.17 + y * 0.4 + t * 0.8);
+          const level = Math.min(3, Math.floor((depth + 0.15 + swell) * 2.2 + threshold));
+          if (level > 0) {
+            key = scene.water[level - 1];
+            if (level === 1 && hash(x, y + Math.floor(t * 2)) > 0.88) key = 'f';
+          }
+        }
+
+        if (scene.shade) {
+          const side = (Math.min(x, cols - 1 - x) + 1) / (shadeReach * (y / rows) ** 2 + 0.01);
+          const bottom = (rows - 1 - y) / shadeReach;
+          if (1 - Math.min(side, bottom) + (hash(x, y) - 0.5) * 0.4 > threshold) key = scene.shade;
+        }
+
+        if (!key) continue;
+        ctx.fillStyle = palette[key];
+        ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
+      }
+    }
+
+    scene.particles.forEach((group, g) => {
+      for (let i = 0; i < group.count; i++) {
+        const id = g * 100 + i;
+        const pace = 0.6 + 0.8 * hash(id, 3);
+        const x = Math.floor(hash(id, 1) * cols + group.vx * t * pace + group.sway * Math.sin(t * 1.3 + id));
+        const y = Math.floor(hash(id, 2) * rows + group.vy * t * pace);
+        ctx.fillStyle = palette[group.keys[Math.floor(hash(id, 4) * group.keys.length)]];
+        ctx.fillRect((((x % cols) + cols) % cols) * CELL, (((y % rows) + rows) % rows) * CELL, CELL, CELL);
+      }
+    });
+  }
+
+  function loop(now: number) {
+    if (now - last >= 1000 / FPS) {
+      last = now;
+      draw(now);
+    }
+    frame = requestAnimationFrame(loop);
+  }
+
+  readColors();
+  resize();
+  draw(performance.now());
+
+  new ResizeObserver(() => {
+    resize();
+    draw(performance.now());
+  }).observe(section);
+
+  new MutationObserver(() => {
+    readColors();
+    draw(performance.now());
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+  if (!reduced) {
+    section.addEventListener('pointermove', event => {
+      const rect = section.getBoundingClientRect();
+      pointer = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    });
+    section.addEventListener('pointerleave', () => (pointer = { x: -1e3, y: -1e3 }));
+
+    const startRipple = (event: Event) => {
+      const link = (event.target as Element).closest('a');
+      if (!link) return;
+      const box = link.getBoundingClientRect();
+      const rect = section.getBoundingClientRect();
+      ripple = { x: box.left - rect.left + 26, y: box.top - rect.top + box.height / 2, start: performance.now() };
+    };
+    section.addEventListener('pointerover', event => {
+      const from = (event as PointerEvent).relatedTarget as Element | null;
+      const link = (event.target as Element).closest('a');
+      if (link && !link.contains(from)) startRipple(event);
+    });
+    section.addEventListener('focusin', startRipple);
+
+    new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (entry.isIntersecting) frame = requestAnimationFrame(loop);
+    }).observe(section);
+  }
+</script>

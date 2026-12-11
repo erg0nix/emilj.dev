@@ -1,23 +1,18 @@
 ---
+import { getCollection, render } from 'astro:content';
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
-import { projects } from '../../data/projects';
+import GitHubButton from '../../components/GitHubButton.astro';
 
-export function getStaticPaths() {
-  return projects.flatMap((project) => project.article ? [{
-    params: { slug: project.name },
-    props: { project, article: project.article },
-  }] : []);
+export async function getStaticPaths() {
+  const projects = await getCollection('projects');
+  return projects.map(project => ({ params: { slug: project.id }, props: { project } }));
 }
 
-interface Props {
-  project: (typeof projects)[number];
-  article: NonNullable<(typeof projects)[number]['article']>;
-}
-const { project, article } = Astro.props;
+const { project } = Astro.props;
+const { Content } = await render(project);
 ---
-
-<ArticleLayout title={project.name} summary={project.description} backHref="/#projects" backLabel="Back to projects">
-  <span slot="meta">{project.detail}</span>
-  <h2>{article.heading}</h2>
-  {article.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+<ArticleLayout title={project.id} summary={project.data.description} section="Projects" sectionHref="/projects/">
+  <span slot="meta">{project.data.detail}</span>
+  {project.data.github && <GitHubButton slot="actions" href={project.data.github} label="Source" />}
+  <Content />
 </ArticleLayout>

@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import { formatDate, isoDate } from '../utils/date';
+
+const notes = (await getCollection('notes')).sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+---
+<section id="notes" class="list" aria-label="Notes" tabindex="0">
+  {notes.map(note => (
+    <a href={`/notes/${note.id}/`}>
+      <h2>{note.data.title} <time datetime={isoDate(note.data.date)}>{formatDate(note.data.date)}</time></h2>
+      <p>{note.data.summary}</p>
+    </a>
+  ))}
+</section>
+
+<style>
+  time {
+    margin-left: 8px;
+    font-weight: 400;
+    font-size: var(--type-small);
+    color: var(--muted);
+  }
+</style>
